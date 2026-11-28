@@ -4,9 +4,10 @@ __pycache__/
 .venv/
 venv/
 
-# Configuration personnelle (contient le Client ID Spotify)
+# Configuration personnelle (Client ID Spotify, jeton et clé Apple Music)
 config.json
 .spotify2mp3_token.json
+*.p8
 
 # Musique convertie : ne jamais publier
 musique/

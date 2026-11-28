@@ -1,5 +1,9 @@
 {
-  "client_id": "COLLE_ICI_TON_CLIENT_ID",
+  "client_id": "COLLE_ICI_TON_CLIENT_ID_SPOTIFY",
+  "apple_developer_token": "",
+  "apple_team_id": "",
+  "apple_key_id": "",
+  "apple_key_path": "",
   "output_dir": "musique",
   "bitrate": "192k"
 }

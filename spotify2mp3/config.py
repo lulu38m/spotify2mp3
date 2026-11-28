@@ -1,8 +1,8 @@
-"""Lecture/écriture de la configuration (Client ID Spotify, dossier de sortie...).
+"""Lecture/écriture de la configuration (identifiants, dossier de sortie...).
 
-Ordre de priorité pour le Client ID :
-  1. option --client-id en ligne de commande
-  2. variable d'environnement SPOTIFY_CLIENT_ID
+Ordre de priorité pour les identifiants :
+  1. options --client-id / --apple-token en ligne de commande
+  2. variables d'environnement SPOTIFY_CLIENT_ID / APPLE_MUSIC_TOKEN
   3. fichier config.json à la racine du projet
 """
 
@@ -20,6 +20,8 @@ def load_config() -> dict:
         config = {}
     if os.environ.get("SPOTIFY_CLIENT_ID"):
         config["client_id"] = os.environ["SPOTIFY_CLIENT_ID"]
+    if os.environ.get("APPLE_MUSIC_TOKEN"):
+        config["apple_developer_token"] = os.environ["APPLE_MUSIC_TOKEN"]
     return config
 
 

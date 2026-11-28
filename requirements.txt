@@ -1,3 +1,7 @@
 requests>=2.31
 yt-dlp>=2025.1.1
 mutagen>=1.47
+
+# Optionnel, pour générer le jeton Apple Music depuis une clé .p8 :
+# pyjwt>=2.8
+# cryptography>=42

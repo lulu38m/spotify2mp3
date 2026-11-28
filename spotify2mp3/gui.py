@@ -17,14 +17,15 @@ from .config import load_config, save_config
 from .converter import ERROR, NOT_FOUND, OK, SKIPPED, Converter, Options, summary
 from .sources import load_tracks
 
+APP_TITLE = "Playlist -> MP3 (Spotify / Apple Music)"
 STATUS_COLORS = {OK: "#1a7f37", SKIPPED: "#6e7781", NOT_FOUND: "#bc4c00", ERROR: "#cf222e"}
 
 
 class App(tk.Tk):
     def __init__(self):
         super().__init__()
-        self.title("Spotify -> MP3")
-        self.geometry("860x620")
+        self.title(APP_TITLE)
+        self.geometry("860x650")
         self.minsize(700, 500)
 
         self.config_data = load_config()
@@ -47,6 +48,7 @@ class App(tk.Tk):
 
         self.source_var = tk.StringVar()
         self.client_var = tk.StringVar(value=self.config_data.get("client_id", ""))
+        self.apple_var = tk.StringVar(value=self.config_data.get("apple_developer_token", ""))
         self.output_var = tk.StringVar(value=self.config_data.get("output_dir")
                                        or str(Path.cwd() / "musique"))
         self.bitrate_var = tk.StringVar(value=self.config_data.get("bitrate", "192k"))
@@ -58,13 +60,17 @@ class App(tk.Tk):
         ttk.Label(form, text="Client ID Spotify :").grid(row=1, column=0, sticky="w", **pad)
         ttk.Entry(form, textvariable=self.client_var, show="•").grid(row=1, column=1, sticky="ew", **pad)
 
-        ttk.Label(form, text="Dossier de sortie :").grid(row=2, column=0, sticky="w", **pad)
-        ttk.Entry(form, textvariable=self.output_var).grid(row=2, column=1, sticky="ew", **pad)
-        ttk.Button(form, text="Parcourir...", command=self._choose_folder).grid(row=2, column=2, **pad)
+        ttk.Label(form, text="Jeton Apple Music :").grid(row=2, column=0, sticky="w", **pad)
+        ttk.Entry(form, textvariable=self.apple_var, show="•").grid(row=2, column=1, sticky="ew", **pad)
+        ttk.Label(form, text="(optionnel)", foreground="#6e7781").grid(row=2, column=2, sticky="w", **pad)
 
-        ttk.Label(form, text="Qualité :").grid(row=3, column=0, sticky="w", **pad)
+        ttk.Label(form, text="Dossier de sortie :").grid(row=3, column=0, sticky="w", **pad)
+        ttk.Entry(form, textvariable=self.output_var).grid(row=3, column=1, sticky="ew", **pad)
+        ttk.Button(form, text="Parcourir...", command=self._choose_folder).grid(row=3, column=2, **pad)
+
+        ttk.Label(form, text="Qualité :").grid(row=4, column=0, sticky="w", **pad)
         ttk.Combobox(form, textvariable=self.bitrate_var, state="readonly", width=8,
-                     values=["128k", "192k", "256k", "320k"]).grid(row=3, column=1, sticky="w", **pad)
+                     values=["128k", "192k", "256k", "320k"]).grid(row=4, column=1, sticky="w", **pad)
 
         buttons = ttk.Frame(self, padding=(10, 0))
         buttons.pack(fill="x")
@@ -100,7 +106,8 @@ class App(tk.Tk):
         self.log_box.pack(fill="both", padx=10, pady=(0, 10))
 
     def _choose_file(self):
-        path = filedialog.askopenfilename(filetypes=[("Liste de morceaux", "*.txt")])
+        path = filedialog.askopenfilename(
+            filetypes=[("Liste de morceaux ou export Musique/iTunes", "*.txt")])
         if path:
             self.source_var.set(path)
 
@@ -132,6 +139,7 @@ class App(tk.Tk):
 
     def _remember_settings(self):
         self.config_data.update(client_id=self.client_var.get().strip(),
+                                apple_developer_token=self.apple_var.get().strip(),
                                 output_dir=self.output_var.get().strip(),
                                 bitrate=self.bitrate_var.get())
         try:
@@ -141,7 +149,7 @@ class App(tk.Tk):
 
     def _start_worker(self, target):
         if not self.source_var.get().strip():
-            messagebox.showwarning("Spotify -> MP3", "Indique un lien de playlist ou un fichier .txt.")
+            messagebox.showwarning(APP_TITLE, "Indique un lien de playlist ou un fichier .txt.")
             return
         self._remember_settings()
         self.stop_flag.clear()
@@ -165,7 +173,7 @@ class App(tk.Tk):
         self.events.put(event)
 
     def _load(self):
-        name, tracks = load_tracks(self.source_var.get().strip(), self.client_var.get().strip(),
+        name, tracks = load_tracks(self.source_var.get().strip(), dict(self.config_data),
                                    log=lambda m: self._send("log", m))
         self._send("tracks", name, tracks)
         self._send("log", f"Playlist « {name} » : {len(tracks)} morceau(x)")
@@ -219,7 +227,7 @@ class App(tk.Tk):
                     self.progress.step(1)
                 elif kind == "error":
                     self._write_log(f"Erreur : {data[0]}")
-                    messagebox.showerror("Spotify -> MP3", data[0])
+                    messagebox.showerror(APP_TITLE, data[0])
                 elif kind == "done":
                     self._set_busy(False)
         except queue.Empty:

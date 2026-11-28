@@ -3,6 +3,7 @@
 Exemples :
   python main.py https://open.spotify.com/playlist/XXXX
   python main.py https://open.spotify.com/playlist/XXXX -o C:/Musique --bitrate 320k
+  python main.py https://music.apple.com/fr/playlist/nom/pl.u-XXXX --list
   python main.py exemples/playlist_demo.txt --list
 """
 
@@ -18,15 +19,17 @@ from .sources import load_tracks
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="spotify2mp3",
-        description="Convertit une playlist Spotify (ou un fichier .txt « Artiste - Titre ») en MP3.",
+        description="Convertit une playlist Spotify ou Apple Music (ou un fichier .txt) en MP3.",
     )
     parser.add_argument("source", nargs="?",
-                        help="lien de playlist Spotify ou fichier .txt (sans argument : interface graphique)")
+                        help="lien de playlist Spotify ou Apple Music, ou fichier .txt "
+                             "(sans argument : interface graphique)")
     parser.add_argument("-o", "--output", default=None,
                         help="dossier de sortie (défaut : ./musique)")
     parser.add_argument("-b", "--bitrate", default="192k", choices=["128k", "192k", "256k", "320k"],
                         help="qualité MP3 (défaut : 192k)")
     parser.add_argument("--client-id", default=None, help="Client ID de l'application Spotify")
+    parser.add_argument("--apple-token", default=None, help="developer token Apple Music")
     parser.add_argument("--list", action="store_true",
                         help="affiche seulement les morceaux, sans rien télécharger")
     parser.add_argument("--overwrite", action="store_true",
@@ -37,11 +40,14 @@ def build_parser() -> argparse.ArgumentParser:
 
 def run(args) -> int:
     config = load_config()
-    client_id = args.client_id or config.get("client_id", "")
+    if args.client_id:
+        config["client_id"] = args.client_id
+    if args.apple_token:
+        config["apple_developer_token"] = args.apple_token
     output = Path(args.output or config.get("output_dir") or "musique")
 
     try:
-        name, tracks = load_tracks(args.source, client_id)
+        name, tracks = load_tracks(args.source, config)
     except Exception as exc:
         print(f"Erreur : {exc}", file=sys.stderr)
         return 1
