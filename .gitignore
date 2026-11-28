@@ -1,0 +1,29 @@
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# Configuration personnelle (contient le Client ID Spotify)
+config.json
+.spotify2mp3_token.json
+
+# Musique convertie : ne jamais publier
+musique/
+*.mp3
+*.m4a
+*.webm
+*.opus
+
+# Listes de morceaux personnelles (seul l'exemple est publié)
+exemples/*.txt
+!exemples/playlist_demo.txt
+
+# Windows / éditeurs
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
+
+# Archives
+*.zip

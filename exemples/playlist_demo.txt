@@ -1,0 +1,5 @@
+# Une ligne par morceau : Artiste - Titre
+# Les lignes qui commencent par # sont ignorées.
+# Pour la démo en classe, mets de préférence des morceaux libres de droits.
+Kevin MacLeod - Monkeys Spinning Monkeys
+Kevin MacLeod - Sneaky Snitch
